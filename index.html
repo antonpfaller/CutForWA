@@ -5,113 +5,150 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CutForWA</title>
 <meta name="description" content="Passt Bilder ins WhatsApp-Story-Format (9:16) ein und lässt unten Platz für die Bildunterschrift.">
-<meta name="theme-color" content="#0e1512">
+<meta name="theme-color" content="#000080">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{color-scheme:dark;--bg:#0e1512;--panel:#17211c;--line:#2a3a32;--ink:#eef4f0;--mute:#9fb3a8;--acc:#25d366;--acc2:#0b3d24;--brand:#ff2e57}
+/* Windows-95-Optik */
+:root{color-scheme:light;--face:#c0c0c0;--hi:#fff;--lite:#dfdfdf;--shade:#808080;--dark:#0a0a0a;--desk:#008080;--navy:#000080}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-button,label.btn{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible,label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+body{margin:0;min-height:100vh;background:var(--desk);color:#000;font:15px/1.35 Tahoma,"MS Sans Serif","Segoe UI",Arial,sans-serif;padding:10px 8px 52px;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.raised{background:var(--face);box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shade),inset 2px 2px var(--lite)}
+.sunken{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--shade),inset -2px -2px var(--lite),inset 2px 2px var(--dark)}
+button,label.btn{font:inherit;color:#000;background:var(--face);border:0;border-radius:0;min-height:40px;padding:6px 14px;cursor:pointer;box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shade),inset 2px 2px var(--lite)}
+button:active,button[aria-pressed=true],label.btn:active{box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dark),inset -2px -2px var(--lite),inset 2px 2px var(--shade);padding:7px 13px 5px 15px}
+button:disabled{color:var(--shade);text-shadow:1px 1px var(--hi);cursor:default}
+button:focus-visible,label.btn:focus-within,input:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
-header{display:flex;align-items:center;gap:12px}
-header img{width:44px;height:44px;border-radius:10px}
-h1{font-size:28px;line-height:1.05;margin:0;font-weight:800}
-.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
-
-.stage{position:relative;width:min(100%,340px);margin:0 auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 20px 50px #0008}
-.stage canvas{width:100%;height:100%;display:block}
-.zone{position:absolute;left:0;right:0;bottom:0;border-top:2px dashed #25d36699;background:repeating-linear-gradient(135deg,#25d36612 0 8px,transparent 8px 16px);display:flex;align-items:center;justify-content:center;color:#25d366cc;font-size:13px;font-weight:600;pointer-events:none}
-.top{position:absolute;left:0;right:0;top:0;border-bottom:1px dashed #ffffff40;pointer-events:none}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px;font-size:15px}
-.hide-guides .zone,.hide-guides .top{display:none}
-
-.panel{display:grid;gap:14px}
-.pick{display:flex;gap:10px;flex-wrap:wrap}
-.pick label.btn{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:800;flex:1 1 160px;text-align:center}
-.pick input{position:absolute;opacity:0;width:1px;height:1px}
-.row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.row b{font-weight:600}.row .v{float:right;color:var(--acc);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.seg button{flex:1 1 0;padding:8px 10px}
-.seg button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:#c9ffe0}
-.chk{display:flex;align-items:center;gap:10px;min-height:32px}
-.chk input{width:22px;height:22px;accent-color:var(--acc)}
-.out{display:flex;gap:10px;flex-wrap:wrap}
-.out button{flex:1 1 140px;font-weight:600}
-.out .main{background:var(--acc);color:#04210f;border-color:var(--acc);font-weight:800}
-.msg{color:var(--mute);font-size:14px;min-height:20px}
-.reset{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0;min-height:32px;justify-self:start}
 </style>
 </head>
 <body>
-<main>
-<section>
-  <div class="stage" id="stage">
-    <canvas id="cv" width="1080" height="1920"></canvas>
-    <div class="top" id="topz"></div>
-    <div class="zone" id="zone">Platz für deinen Text</div>
-    <div class="empty" id="empty">Bild wählen oder aus der Galerie<br>an CutForWA teilen</div>
+<style>
+.win{max-width:960px;margin:0 auto;padding:3px}
+.title{display:flex;align-items:center;gap:6px;height:26px;padding:0 3px 0 4px;background:linear-gradient(90deg,var(--navy),#1084d0);color:#fff;font-weight:700;font-size:14px}
+.title img{width:18px;height:18px}
+.title span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title i{display:grid;place-items:center;width:20px;height:18px;font:700 11px/1 Arial,sans-serif;font-style:normal;color:#000}
+.body{display:grid;gap:10px;padding:10px 8px 8px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.body{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}}
+.frame{padding:4px;background:#000;width:min(100%,340px);margin:0 auto}
+.stage{position:relative;width:100%;aspect-ratio:9/16;background:#000;overflow:hidden}
+.stage canvas{width:100%;height:100%;display:block}
+.zone{position:absolute;left:0;right:0;bottom:0;border-top:2px dashed #ffff00;background:repeating-linear-gradient(135deg,#ffff0018 0 8px,transparent 8px 16px);display:flex;align-items:center;justify-content:center;color:#ffff00;font-size:13px;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;border-bottom:1px dashed #ffffff60;pointer-events:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#c0c0c0;padding:24px;font-size:14px}
+.hide-guides .zone,.hide-guides .top{display:none}
+</style>
+<div class="win raised">
+  <div class="title">
+    <img src="favicon.png" alt="">
+    <span>CutForWA – Anton Pfaller</span>
+    <i class="raised" aria-hidden="true">_</i><i class="raised" aria-hidden="true">□</i><i class="raised" aria-hidden="true" style="margin-left:2px">×</i>
   </div>
-</section>
+  <div class="body">
+    <section>
+      <div class="frame sunken">
+        <div class="stage" id="stage">
+          <canvas id="cv" width="1080" height="1920"></canvas>
+          <div class="top" id="topz"></div>
+          <div class="zone" id="zone">Platz für deinen Text</div>
+          <div class="empty" id="empty">Bild wählen oder aus der Galerie<br>an CutForWA teilen</div>
+        </div>
+      </div>
+    </section>
+<style>
+.panel{display:grid;gap:10px}
+.pick{display:flex}
+.pick label.btn{flex:1;text-align:center;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+fieldset{margin:0;border:0;padding:14px 12px 10px;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--shade),inset -2px -2px var(--shade),inset 2px 2px var(--hi)}
+legend{padding:0 4px;margin-left:-2px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 66px;gap:4px 10px;align-items:center}
+.sl+.sl{margin-top:6px}
+.sl label{grid-column:1/-1}
+.sl output{white-space:nowrap;text-align:right;background:#fff;padding:2px 6px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#fff;box-shadow:inset 1px 1px var(--shade),inset -1px -1px var(--lite)}
+input[type=range]::-moz-range-track{height:4px;background:#fff;box-shadow:inset 1px 1px var(--shade),inset -1px -1px var(--lite)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:26px;margin-top:-11px;background:var(--face);border:0;box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shade),inset 2px 2px var(--lite)}
+input[type=range]::-moz-range-thumb{width:14px;height:26px;border:0;border-radius:0;background:var(--face);box-shadow:inset -1px -1px var(--dark),inset 1px 1px var(--hi),inset -2px -2px var(--shade),inset 2px 2px var(--lite)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button{flex:1 1 0}
+.seg button[aria-pressed=true]{font-weight:700;background:repeating-conic-gradient(var(--face) 0 25%,#fff 0 50%) 0 0/2px 2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}
+.chk input{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;background:#fff;flex:none;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--shade),inset -2px -2px var(--lite),inset 2px 2px var(--dark);display:grid;place-items:center}
+.chk input:checked::after{content:"✓";font:700 15px/1 Arial,sans-serif;color:#000}
+#colorRow input{width:56px;height:34px;border:0;padding:3px;background:#fff}
+.out{display:flex;gap:8px;flex-wrap:wrap}
+.out button{flex:1 1 140px;font-weight:700}
+.status{display:flex;gap:3px;margin-top:2px}
+.status div{padding:3px 6px;font-size:13px;min-height:24px}
+.status #msg{flex:1}
+</style>
+    <section class="panel">
+      <div class="pick">
+        <label class="btn"><img src="favicon.png" alt="" width="20" height="20"> Bild wählen…<input type="file" id="file" accept="image/*"></label>
+      </div>
 
-<section class="panel">
-  <header>
-    <img src="icon-192.png" alt="">
-    <div>
-      <h1>CutForWA</h1>
-      <p class="sub">Bild ins Story-Format einpassen, unten bleibt Platz für Text.</p>
-    </div>
-  </header>
+      <fieldset>
+        <legend>Layout</legend>
+        <div class="sl"><label for="bottom">Textbereich unten</label><input type="range" id="bottom" min="0" max="45" step="1" value="22"><output class="sunken" id="bottomV"></output></div>
+        <div class="sl"><label for="topm">Abstand oben</label><input type="range" id="topm" min="0" max="20" step="1" value="7"><output class="sunken" id="topV"></output></div>
+        <div class="sl"><label for="side">Rand links/rechts</label><input type="range" id="side" min="0" max="15" step="1" value="0"><output class="sunken" id="sideV"></output></div>
+        <div class="sl"><label for="scale">Bildgröße</label><input type="range" id="scale" min="50" max="100" step="1" value="100"><output class="sunken" id="scaleV"></output></div>
+      </fieldset>
 
-  <div class="pick">
-    <label class="btn">Bild wählen<input type="file" id="file" accept="image/*"></label>
-  </div>
+      <fieldset>
+        <legend>Hintergrund</legend>
+        <div class="seg" id="bgSeg">
+          <button type="button" data-v="black">Schwarz</button>
+          <button type="button" data-v="blur">Unscharf</button>
+          <button type="button" data-v="color">Farbe</button>
+        </div>
+        <div class="chk" id="colorRow" style="margin-top:8px;display:none"><input type="color" id="color" value="#1b1b1b" class="sunken"> <span>Hintergrundfarbe</span></div>
+      </fieldset>
 
-  <div class="row"><b>Textbereich unten</b><span class="v" id="bottomV"></span>
-    <input type="range" id="bottom" min="0" max="45" step="1" value="22"></div>
-  <div class="row"><b>Abstand oben</b><span class="v" id="topV"></span>
-    <input type="range" id="topm" min="0" max="20" step="1" value="7"></div>
-  <div class="row"><b>Rand links/rechts</b><span class="v" id="sideV"></span>
-    <input type="range" id="side" min="0" max="15" step="1" value="0"></div>
-  <div class="row"><b>Bildgröße</b><span class="v" id="scaleV"></span>
-    <input type="range" id="scale" min="50" max="100" step="1" value="100"></div>
+      <fieldset>
+        <legend>Bild im freien Bereich</legend>
+        <div class="seg" id="alSeg">
+          <button type="button" data-v="top">Oben</button>
+          <button type="button" data-v="center">Mittig</button>
+          <button type="button" data-v="bottom">Unten</button>
+        </div>
+      </fieldset>
 
-  <div class="row"><b>Hintergrund</b>
-    <div class="seg" id="bgSeg">
-      <button type="button" data-v="black">Schwarz</button>
-      <button type="button" data-v="blur">Unscharf</button>
-      <button type="button" data-v="color">Farbe</button>
-    </div>
-    <div class="chk" id="colorRow" style="margin-top:8px;display:none"><input type="color" id="color" value="#1b1b1b" style="width:56px;height:36px;border:0;background:none"> <span>Hintergrundfarbe</span></div>
-  </div>
-  <div class="row"><b>Bild im freien Bereich</b>
-    <div class="seg" id="alSeg">
-      <button type="button" data-v="top">Oben</button>
-      <button type="button" data-v="center">Mittig</button>
-      <button type="button" data-v="bottom">Unten</button>
-    </div>
-  </div>
-  <div class="row">
-    <label class="chk"><input type="checkbox" id="round"> Ecken abrunden</label>
-    <label class="chk"><input type="checkbox" id="guides" checked> Hilfslinien in der Vorschau</label>
-  </div>
+      <fieldset>
+        <legend>Optionen</legend>
+        <label class="chk"><input type="checkbox" id="round"> Ecken abrunden</label>
+        <label class="chk"><input type="checkbox" id="guides" checked> Hilfslinien in der Vorschau</label>
+      </fieldset>
 
-  <div class="out">
-    <button type="button" class="main" id="share" disabled>Teilen (WhatsApp)</button>
-    <button type="button" id="save" disabled>Speichern</button>
+      <div class="out">
+        <button type="button" id="share" disabled>Teilen (WhatsApp)</button>
+        <button type="button" id="save" disabled>Speichern</button>
+      </div>
+      <button type="button" id="reset">Einstellungen zurücksetzen</button>
+    </section>
   </div>
-  <div class="msg" id="msg"></div>
-  <button type="button" class="reset" id="reset">Einstellungen zurücksetzen</button>
-</section>
-</main>
+  <div class="status">
+    <div class="sunken" id="msg">Bereit</div>
+    <div class="sunken">1080 × 1920</div>
+  </div>
+</div>
+
+<style>
+.taskbar{position:fixed;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;gap:6px;padding:3px 4px;box-shadow:inset 0 1px var(--lite),inset 0 2px var(--hi);background:var(--face);z-index:5}
+.taskbar .start{min-height:34px;padding:2px 8px;font-weight:700;display:flex;align-items:center;gap:6px}
+.taskbar .start:active{padding:3px 7px 1px 9px}
+.taskbar .task{flex:1;max-width:220px;min-height:34px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;overflow:hidden;box-shadow:inset -1px -1px var(--hi),inset 1px 1px var(--dark),inset -2px -2px var(--lite),inset 2px 2px var(--shade);background:repeating-conic-gradient(var(--face) 0 25%,#fff 0 50%) 0 0/2px 2px}
+.taskbar .clock{margin-left:auto;padding:4px 10px;font-size:13px}
+</style>
+<div class="taskbar">
+  <button type="button" class="start" id="start"><img src="favicon.png" alt="" width="20" height="20"> Start</button>
+  <div class="task"><img src="favicon.png" alt="" width="16" height="16"> CutForWA</div>
+  <div class="clock sunken" id="clock"></div>
+</div>
 
 <script>
 {
@@ -191,7 +228,7 @@ async function load(file, fileName) {
   }
   if (!img) { $('msg').textContent = 'Das Bild konnte nicht geladen werden.'; return }
   $('empty').style.display = 'none'; $('share').disabled = false; $('save').disabled = false;
-  $('msg').textContent = '';
+  $('msg').textContent = 'Bild geladen: ' + name;
   draw();
 }
 
@@ -238,6 +275,11 @@ $('save').addEventListener('click', async () => {
   } catch (e) { console.error(e) }
   history.replaceState(null, '', location.pathname);
 })();
+
+// Taskleiste: Start öffnet die Bildauswahl, Uhr wie bei Windows 95
+$('start').addEventListener('click', () => $('file').click());
+const tick = () => { $('clock').textContent = new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}) };
+tick(); setInterval(tick, 10000);
 
 applyControls();
 draw();
