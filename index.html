@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CutForWA</title>
+<meta name="description" content="Passt Bilder ins WhatsApp-Story-Format (9:16) ein und lässt unten Platz für die Bildunterschrift.">
+<meta name="theme-color" content="#0e1512">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0e1512;--panel:#17211c;--line:#2a3a32;--ink:#eef4f0;--mute:#9fb3a8;--acc:#25d366;--acc2:#0b3d24;--brand:#ff2e57}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,label.btn{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,label.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+header{display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:10px}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+
+.stage{position:relative;width:min(100%,340px);margin:0 auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 20px 50px #0008}
+.stage canvas{width:100%;height:100%;display:block}
+.zone{position:absolute;left:0;right:0;bottom:0;border-top:2px dashed #25d36699;background:repeating-linear-gradient(135deg,#25d36612 0 8px,transparent 8px 16px);display:flex;align-items:center;justify-content:center;color:#25d366cc;font-size:13px;font-weight:600;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;border-bottom:1px dashed #ffffff40;pointer-events:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);padding:24px;font-size:15px}
+.hide-guides .zone,.hide-guides .top{display:none}
+
+.panel{display:grid;gap:14px}
+.pick{display:flex;gap:10px;flex-wrap:wrap}
+.pick label.btn{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:800;flex:1 1 160px;text-align:center}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row b{font-weight:600}.row .v{float:right;color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg button{flex:1 1 0;padding:8px 10px}
+.seg button[aria-pressed=true]{background:var(--acc2);border-color:var(--acc);color:#c9ffe0}
+.chk{display:flex;align-items:center;gap:10px;min-height:32px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.out{display:flex;gap:10px;flex-wrap:wrap}
+.out button{flex:1 1 140px;font-weight:600}
+.out .main{background:var(--acc);color:#04210f;border-color:var(--acc);font-weight:800}
+.msg{color:var(--mute);font-size:14px;min-height:20px}
+.reset{background:none;border:0;color:var(--mute);text-decoration:underline;padding:0;min-height:32px;justify-self:start}
+</style>
+</head>
+<body>
+<main>
+<section>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="1080" height="1920"></canvas>
+    <div class="top" id="topz"></div>
+    <div class="zone" id="zone">Platz für deinen Text</div>
+    <div class="empty" id="empty">Bild wählen oder aus der Galerie<br>an CutForWA teilen</div>
+  </div>
+</section>
+
+<section class="panel">
+  <header>
+    <img src="icon-192.png" alt="">
+    <div>
+      <h1>CutForWA</h1>
+      <p class="sub">Bild ins Story-Format einpassen, unten bleibt Platz für Text.</p>
+    </div>
+  </header>
+
+  <div class="pick">
+    <label class="btn">Bild wählen<input type="file" id="file" accept="image/*"></label>
+  </div>
+
+  <div class="row"><b>Textbereich unten</b><span class="v" id="bottomV"></span>
+    <input type="range" id="bottom" min="0" max="45" step="1" value="22"></div>
+  <div class="row"><b>Abstand oben</b><span class="v" id="topV"></span>
+    <input type="range" id="topm" min="0" max="20" step="1" value="7"></div>
+  <div class="row"><b>Rand links/rechts</b><span class="v" id="sideV"></span>
+    <input type="range" id="side" min="0" max="15" step="1" value="0"></div>
+  <div class="row"><b>Bildgröße</b><span class="v" id="scaleV"></span>
+    <input type="range" id="scale" min="50" max="100" step="1" value="100"></div>
+
+  <div class="row"><b>Hintergrund</b>
+    <div class="seg" id="bgSeg">
+      <button type="button" data-v="black">Schwarz</button>
+      <button type="button" data-v="blur">Unscharf</button>
+      <button type="button" data-v="color">Farbe</button>
+    </div>
+    <div class="chk" id="colorRow" style="margin-top:8px;display:none"><input type="color" id="color" value="#1b1b1b" style="width:56px;height:36px;border:0;background:none"> <span>Hintergrundfarbe</span></div>
+  </div>
+  <div class="row"><b>Bild im freien Bereich</b>
+    <div class="seg" id="alSeg">
+      <button type="button" data-v="top">Oben</button>
+      <button type="button" data-v="center">Mittig</button>
+      <button type="button" data-v="bottom">Unten</button>
+    </div>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="round"> Ecken abrunden</label>
+    <label class="chk"><input type="checkbox" id="guides" checked> Hilfslinien in der Vorschau</label>
+  </div>
+
+  <div class="out">
+    <button type="button" class="main" id="share" disabled>Teilen (WhatsApp)</button>
+    <button type="button" id="save" disabled>Speichern</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <button type="button" class="reset" id="reset">Einstellungen zurücksetzen</button>
+</section>
+</main>
+
+<script>
+{
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(e => console.error('SW Fehler:', e));
+
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), W = 1080, H = 1920;
+const DEF = {bottom:22, topm:7, side:0, scale:100, bg:'black', al:'center', color:'#1b1b1b', round:false, guides:true};
+const st = {...DEF};
+let img = null, name = 'story';
+
+try { Object.assign(st, JSON.parse(localStorage.getItem('cutforwa') || '{}')) } catch (e) {}
+const persist = () => { try { localStorage.setItem('cutforwa', JSON.stringify(st)) } catch (e) {} };
+
+function applyControls() {
+  for (const k of ['bottom','topm','side','scale']) $(k).value = st[k];
+  $('color').value = st.color; $('round').checked = st.round; $('guides').checked = st.guides;
+  for (const [id,key] of [['bgSeg','bg'],['alSeg','al']])
+    $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st[key]));
+}
+
+for (const [id,key] of [['bgSeg','bg'],['alSeg','al']])
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    st[key] = b.dataset.v; applyControls(); draw();
+  });
+
+function draw() {
+  st.bottom = +$('bottom').value; st.topm = +$('topm').value; st.side = +$('side').value; st.scale = +$('scale').value;
+  st.color = $('color').value; st.round = $('round').checked; st.guides = $('guides').checked;
+  $('bottomV').textContent = st.bottom + ' %'; $('topV').textContent = st.topm + ' %';
+  $('sideV').textContent = st.side + ' %'; $('scaleV').textContent = st.scale + ' %';
+  $('zone').style.height = st.bottom + '%'; $('topz').style.height = st.topm + '%';
+  $('colorRow').style.display = st.bg === 'color' ? 'flex' : 'none';
+  $('stage').classList.toggle('hide-guides', !st.guides);
+  persist();
+
+  ctx.save(); ctx.filter = 'none';
+  ctx.fillStyle = st.bg === 'color' ? st.color : '#000'; ctx.fillRect(0, 0, W, H);
+  if (!img) { ctx.restore(); return }
+  const iw = img.width, ih = img.height;
+
+  if (st.bg === 'blur') {
+    const c = Math.max(W/iw, H/ih), bw = iw*c, bh = ih*c;
+    ctx.filter = 'blur(50px) brightness(0.45)';
+    ctx.drawImage(img, (W-bw)/2, (H-bh)/2, bw, bh);
+    ctx.filter = 'none';
+    // Textbereich zusätzlich abdunkeln, damit die Schrift lesbar bleibt
+    const g = ctx.createLinearGradient(0, H*(1-st.bottom/100) - 80, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.25, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,.75)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  // Freier Bereich für das Bild
+  const ax = W*st.side/100, ay = H*st.topm/100, aw = W - 2*ax, ah = H*(1 - st.bottom/100) - ay;
+  if (aw < 10 || ah < 10) { ctx.restore(); return }
+  const s = Math.min(aw/iw, ah/ih) * st.scale/100, dw = iw*s, dh = ih*s;
+  const dx = ax + (aw - dw)/2;
+  const dy = st.al === 'top' ? ay : st.al === 'bottom' ? ay + ah - dh : ay + (ah - dh)/2;
+  if (st.round) {
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(dx, dy, dw, dh, Math.min(dw, dh)*0.04) : ctx.rect(dx, dy, dw, dh);
+    ctx.clip();
+  }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+async function load(file, fileName) {
+  if (!file || (file.type && !file.type.startsWith('image/'))) return;
+  name = (fileName || file.name || 'story').replace(/\.[^.]+$/, '');
+  try { img = await createImageBitmap(file, {imageOrientation: 'from-image'}) }
+  catch (e) {
+    img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file) })
+      .catch(() => null);
+  }
+  if (!img) { $('msg').textContent = 'Das Bild konnte nicht geladen werden.'; return }
+  $('empty').style.display = 'none'; $('share').disabled = false; $('save').disabled = false;
+  $('msg').textContent = '';
+  draw();
+}
+
+$('file').addEventListener('change', e => { load(e.target.files[0]); e.target.value = '' });
+document.addEventListener('input', e => { if (e.target.id !== 'file') draw() });
+document.addEventListener('change', e => { if (e.target.type === 'checkbox') draw() });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) load(f) });
+$('stage').addEventListener('dragover', e => e.preventDefault());
+$('stage').addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.files[0]) });
+$('reset').addEventListener('click', () => { Object.assign(st, DEF); applyControls(); draw() });
+
+const toBlob = () => new Promise(r => cv.toBlob(r, 'image/jpeg', 0.93));
+const fname = () => name + '_story.jpg';
+
+$('share').addEventListener('click', async () => {
+  const b = await toBlob(), f = new File([b], fname(), {type: 'image/jpeg'});
+  if (navigator.canShare && navigator.canShare({files: [f]})) {
+    try { await navigator.share({files: [f]}) }
+    catch (e) { if (e.name !== 'AbortError') $('msg').textContent = 'Teilen fehlgeschlagen: ' + e.message }
+  } else {
+    $('msg').textContent = 'Teilen wird hier nicht unterstützt, bitte „Speichern“ nutzen.';
+  }
+});
+
+$('save').addEventListener('click', async () => {
+  const b = await toBlob(), url = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href = url; a.download = fname();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $('msg').textContent = 'Gespeichert (Ordner „Downloads“).';
+});
+
+// Bild über das Android-Teilen-Menü empfangen
+(async () => {
+  if (!new URLSearchParams(location.search).has('shared') || !('caches' in self)) return;
+  try {
+    const cache = await caches.open('cutforwa-shared');
+    const res = await cache.match('shared-image');
+    if (res) {
+      const n = decodeURIComponent(res.headers.get('X-Name') || 'bild');
+      await load(await res.blob(), n);
+      await cache.delete('shared-image');
+    }
+  } catch (e) { console.error(e) }
+  history.replaceState(null, '', location.pathname);
+})();
+
+applyControls();
+draw();
+}
+</script>
+</body>
+</html>
