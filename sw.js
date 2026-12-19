@@ -1,5 +1,5 @@
 // CutForWA Service Worker: Offline-Betrieb und Empfang von Bildern über das Android-Teilen-Menü
-const CACHE_NAME = 'cutforwa-v2';
+const CACHE_NAME = 'cutforwa-v3';
 const SHARE_CACHE = 'cutforwa-shared';
 
 const APP_FILES = [
